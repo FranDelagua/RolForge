@@ -68,6 +68,14 @@ $competencia = 2 + intdiv(max(0, (int)$personaje["level"] - 1), 4);
 $velocidad = $adicionales["especie"]["speed"] ?? null;
 if (is_array($velocidad)) $velocidad = $velocidad["walk"] ?? null;
 $magia = $adicionales["magia"] ?? [];
+$nivelMaximoClase = 0;
+foreach ($archivosClase["class"] ?? [] as $claseFicha) {
+    if (($claseFicha["name"] ?? null) === ($identidad["class"]["entity_name"] ?? null) &&
+        ($claseFicha["source"] ?? null) === ($identidad["class"]["source"] ?? null)) {
+        $nivelMaximoClase = nivelMaximoClase5e($claseFicha);
+        break;
+    }
+}
 $gruposCompetencias = [];
 foreach ($datos["competencias"] as $fila) {
     $clave = strtolower($fila["name"]);
@@ -92,7 +100,7 @@ $eleccionesVisibles = [];
 foreach ($datos["elecciones"] as $eleccion) {
     $clave = $eleccion["choice_key"];
     if (($eleccion["source_type"] === "feat" && preg_match('/^(atributos|variante)(\.|$)/', $clave)) ||
-        preg_match('/^(dotes|equipo|conjuros|idiomas|habilidades|reparto)(\.|$)/', $clave)) continue;
+        preg_match('/^(dotes|equipo|conjuros|idiomas|habilidades|reparto|nivel)(\.|$)/', $clave)) continue;
     $valor = valorEleccionFicha($eleccion);
     if (!is_string($valor) || $valor === "") continue;
     $origen = explode("|", $eleccion["source_id"])[0];
@@ -131,7 +139,7 @@ foreach ($datos["elecciones"] as $eleccion) {
                 <h1><?= textoPersonaje($personaje["name"]) ?></h1>
             <p>Nivel <?= (int)$personaje["level"] ?><?= isset($identidad["class"]) ? " · " . textoPersonaje($identidad["class"]["entity_name"]) : "" ?></p>
             </div>
-            <?php if ((int)$personaje["level"] < 20): ?>
+            <?php if ($nivelMaximoClase > (int)$personaje["level"]): ?>
                 <a class="boton-subir-nivel" href="subidaNivel.php?id=<?= (int)$personaje["id"] ?>">Subir de nivel</a>
             <?php endif; ?>
                 <a class="boton-exportar"

@@ -49,7 +49,7 @@ function cargarJson5eTools(string $url): ?array
     if (isset($cache5eTools[$url])) {
         return $cache5eTools[$url];
     }
-
+    
     $context = stream_context_create([
         "http" => [
             "method" => "GET",

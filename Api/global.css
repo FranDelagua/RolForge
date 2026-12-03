@@ -3010,6 +3010,8 @@ button:hover {
 .ficha-elemento { margin: 1rem 0; padding-bottom: .8rem; border-bottom: 1px solid var(--input-border); }
 .ficha-personaje summary { cursor: pointer; color: var(--gold-light); }
 .acciones-creacion { gap: .75rem; }
+.acciones-subida { justify-content: space-between; }
+.acciones-subida button { min-width: 0; }
 .cabecera-ficha-personaje { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.5rem; }
 .cabecera-ficha-personaje > div > p { color: var(--text-muted); margin: .35rem 0 0; text-align: left; }
 .cabecera-ficha-personaje > div > .clase-ficha-personaje { color: var(--gold-light); font-weight: bold; }
@@ -3019,5 +3021,7 @@ button:hover {
     .selector-multiple-columnas, .ficha-habilidades { grid-template-columns: 1fr; }
     .ficha-atributos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .acciones-creacion { flex-wrap: wrap; }
+    .acciones-subida { flex-wrap: nowrap; }
+    .acciones-subida button { flex: 1; width: auto; }
     .cabecera-ficha-personaje { align-items: flex-start; flex-direction: column; }
 }

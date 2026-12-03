@@ -192,6 +192,13 @@ comprobarPersistencia(bonificacionesDoteFicha($doteElven, $proyeccion["eleccione
 $datosClaseFicha = datosArchivoClase($personaje["clase"]);
 $pact = array_values(array_filter($proyeccion["entidades"], function ($e) { return $e["entity_type"] === "feature" && $e["entity_name"] === "Pact Magic"; }))[0];
 comprobarPersistencia(!empty(rasgoFicha($datosClaseFicha, $pact)["entries"]), "La ficha no recuperó la descripción del rasgo.");
+$referenciaFighter = ["tipo" => "class", "name" => "Fighter", "source" => "PHB"];
+$datosFighter = datosArchivoClase($referenciaFighter);
+$avanceFighter = entidadesRasgosNuevoNivel($datosFighter, cargarClaseConstruccion($referenciaFighter), null, 1);
+$nombresAvance = array_column($avanceFighter["entidades"], "entity_name");
+comprobarPersistencia(in_array("Action Surge", $nombresAvance, true) && !in_array("Second Wind", $nombresAvance, true), "El avance debe incluir solo rasgos nuevos.");
+$rasgoAvance = array_values(array_filter($avanceFighter["entidades"], function ($entidad) { return $entidad["entity_name"] === "Action Surge"; }))[0];
+comprobarPersistencia(!empty(rasgoFicha($datosFighter, $rasgoAvance)["entries"]), "No se resolvió la descripción del rasgo del nuevo nivel.");
 $conjurosFicha = catalogoConjurosFicha($proyeccion["conjuros"]);
 comprobarPersistencia(($conjurosFicha["eldritch blast|phb"]["level"] ?? null) === 0, "La ficha no recuperó el nivel del truco.");
 $consulta = $db->prepare("SELECT COUNT(*) FROM character_spells WHERE character_id = ?");

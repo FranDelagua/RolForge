@@ -55,7 +55,7 @@ function rasgoFicha(array $archivosClase, array $entidad): ?array {
             ($rasgo["source"] ?? null) !== $entidad["source"]) continue;
         if ($tipo === "subclassFeature" &&
             (($rasgo["subclassShortName"] ?? null) !== ($partes[3] ?? null) ||
-             ($rasgo["subclassSource"] ?? null) !== ($partes[4] ?? null))) continue;
+             ($rasgo["subclassSource"] ?? null) !== (($partes[4] ?? "") ?: "PHB"))) continue;
         return $rasgo;
     }
     return null;

@@ -43,3 +43,9 @@ El resumen y el endpoint usan el mismo resolver. Las selecciones del resumen se 
 
 La ficha consulta las tablas persistentes, sin depender de la sesión de creación. Agrupa habilidades, competencias, conjuros, inventario y rasgos, y recupera las descripciones y niveles disponibles de los JSON locales. La CA sigue siendo la calculada sin armadura; los espacios mostrados son la capacidad conocida, no espacios restantes. Las advertencias internas permanecen almacenadas pero no se muestran en la ficha normal.
 
+## Subida de nivel
+
+Desde la ficha, el asistente permite elegir los puntos de golpe del dado de clase, consultar los nuevos rasgos y, cuando corresponda, escoger una dote o distribuir dos puntos de características. Las elecciones son temporales hasta confirmar; cancelar no cambia el personaje. La confirmación comprueba de nuevo el propietario y el estado del personaje y guarda los cambios en una transacción.
+
+Esta primera fase no resuelve subclases nuevas, progresiones mágicas, invocaciones, otras opciones especiales ni todas las concesiones de dotes. Los casos detectados se muestran y no permiten confirmar. La detección de elecciones expresadas como texto es provisional y no cubre necesariamente todas las estructuras de 5etools; revisa los rasgos antes de confirmar. Los PG aumentan por el resultado del dado elegido, sin aplicar modificadores de Constitución adicionales.
+

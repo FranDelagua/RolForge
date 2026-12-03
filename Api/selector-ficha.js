@@ -36,8 +36,7 @@ document.querySelectorAll("[data-selector-ficha]").forEach(function (contenedor)
             const texto = buscador.value.trim().toLocaleLowerCase();
             Array.from(selector.options).forEach(function (opcion) {
                 if (opcion.value) {
-                    opcion.hidden = opcion.value !== selector.value &&
-                        !opcion.textContent.toLocaleLowerCase().includes(texto);
+                    opcion.hidden = !opcion.textContent.toLocaleLowerCase().includes(texto);
                 }
             });
         });

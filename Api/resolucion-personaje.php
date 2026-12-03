@@ -160,6 +160,22 @@ function datosArchivoClase(array $referencia): array {
     throw new InvalidArgumentException("La clase seleccionada no existe en los datos locales.");
 }
 
+function nivelMaximoClase5e(array $clase): int {
+    $maximo = 0;
+    foreach ($clase["classFeatures"] ?? [] as $entrada) {
+        $ref = is_array($entrada) ? ($entrada["classFeature"] ?? "") : $entrada;
+        if (!is_string($ref)) continue;
+        $partes = explode("|", $ref);
+        if (isset($partes[3]) && ctype_digit($partes[3])) $maximo = max($maximo, (int)$partes[3]);
+    }
+    foreach ($clase["classTableGroups"] ?? [] as $tabla) {
+        foreach (["rows", "rowsSpellProgression"] as $campo) {
+            if (isset($tabla[$campo]) && is_array($tabla[$campo])) $maximo = max($maximo, count($tabla[$campo]));
+        }
+    }
+    return $maximo;
+}
+
 function entidadesRasgosConstruccion(array $datos, array $clase, ?array $subclase, int $nivel): array {
     $entidades = [];
     $advertencias = [];
@@ -208,7 +224,7 @@ function entidadesRasgosConstruccion(array $datos, array $clase, ?array $subclas
         $fuenteClase = !empty($partes[2]) ? $partes[2] : "PHB";
         $fuente = $tipo === "classFeature" ? ($partes[4] ?? "") : ($partes[6] ?? "");
         if ($fuente === "") {
-            $fuente = $tipo === "classFeature" ? $fuenteClase : ($partes[4] ?? "");
+            $fuente = $tipo === "classFeature" ? $fuenteClase : (($partes[4] ?? "") ?: "PHB");
         }
         $coincidencia = null;
         foreach ($datos[$tipo] ?? [] as $rasgo) {
@@ -221,7 +237,7 @@ function entidadesRasgosConstruccion(array $datos, array $clase, ?array $subclas
             }
             if ($tipo === "subclassFeature" &&
                 (($rasgo["subclassShortName"] ?? "") !== ($partes[3] ?? "") ||
-                 ($rasgo["subclassSource"] ?? "") !== ($partes[4] ?? ""))) {
+                 ($rasgo["subclassSource"] ?? "") !== (($partes[4] ?? "") ?: "PHB"))) {
                 continue;
             }
             $coincidencia = $rasgo;
@@ -262,6 +278,23 @@ function entidadesRasgosConstruccion(array $datos, array $clase, ?array $subclas
         $buscar($coincidencia["entries"] ?? []);
     }
     return ["entidades" => $entidades, "advertencias" => $advertencias];
+}
+
+function entidadesRasgosNuevoNivel(array $datos, array $clase, ?array $subclase, int $nivelActual): array {
+    if ($nivelActual < 1) {
+        throw new InvalidArgumentException("El nivel actual no es válido.");
+    }
+    $anteriores = entidadesRasgosConstruccion($datos, $clase, $subclase, $nivelActual);
+    $siguientes = entidadesRasgosConstruccion($datos, $clase, $subclase, $nivelActual + 1);
+    $idsAnteriores = array_fill_keys(array_column($anteriores["entidades"], "source_id"), true);
+    $siguientes["entidades"] = array_values(array_filter($siguientes["entidades"], function ($entidad) use ($idsAnteriores) {
+        return !isset($idsAnteriores[$entidad["source_id"]]);
+    }));
+    $advertenciasAnteriores = array_map("serialize", $anteriores["advertencias"]);
+    $siguientes["advertencias"] = array_values(array_filter($siguientes["advertencias"], function ($advertencia) use ($advertenciasAnteriores) {
+        return !in_array(serialize($advertencia), $advertenciasAnteriores, true);
+    }));
+    return $siguientes;
 }
 
 function resolverPersonaje(array $personaje): array {
